@@ -1,0 +1,33 @@
+### GET все запчасти
+GET http://localhost:8080/api/parts
+
+### GET запчасти по категории
+GET http://localhost:8080/api/parts?category=Фильтры
+
+### GET все заказы
+GET http://localhost:8080/api/orders
+
+### POST добавить запчасть
+POST http://localhost:8080/api/parts
+Content-Type: application/json
+
+{
+  "name": "Амортизатор",
+  "brand": "KYB",
+  "category": "Подвеска",
+  "price": 4500.00,
+  "stock": 20
+}
+
+### POST создать заказ
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Иван Иванов",
+  "customerPhone": "+79001234567",
+  "items": [
+    { "partId": 1, "quantity": 2 },
+    { "partId": 3, "quantity": 1 }
+  ]
+}
