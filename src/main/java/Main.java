@@ -3,13 +3,15 @@ import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.servlet.ServletContainer;
+import Repository.DataInitializer;
 
 public class Main {
 
   public static void main(String[] args) throws Exception {
+    DataInitializer.initParts();
+    DataInitializer.initOrders();
     Server server = new Server(8080);
 
-    // Явно регистрируем все классы
     ResourceConfig config = new ResourceConfig();
     config.register(Resources.PartsResource.class);
     config.register(Resources.OrdersResource.class);

@@ -19,6 +19,15 @@ Content-Type: application/json
   "stock": 20
 }
 
+### POST дубликат запчасти (ожидаем 409)
+POST http://localhost:8080/api/parts
+Content-Type: application/json
+
+{
+  "name": "Масляный фильтр",
+  "price": 650.00
+}
+
 ### POST создать заказ
 POST http://localhost:8080/api/orders
 Content-Type: application/json
@@ -31,3 +40,18 @@ Content-Type: application/json
     { "partId": 3, "quantity": 1 }
   ]
 }
+
+### POST дубликат заказа (ожидаем 409)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Иван Петров",
+  "partId": 1
+}
+
+### DELETE удалить запчасть по id
+DELETE http://localhost:8080/api/parts/1
+
+### DELETE Удалить заказ по id
+DELETE http://localhost:8080/api/orders/1

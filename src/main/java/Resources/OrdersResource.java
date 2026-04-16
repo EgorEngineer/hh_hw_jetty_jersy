@@ -1,52 +1,62 @@
 package Resources;
 
+import Repository.OrdersRepository;
 import models.Order;
+import models.OrderRequestDto;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicLong;
+import Repository.PartsRepository;
 
 @Path("/orders")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class OrdersResource {
 
-  private static final List<Map<String, Object>> ORDERS = new CopyOnWriteArrayList<>();
-  private static final AtomicLong ORDER_COUNTER = new AtomicLong(1L);
+  private final OrdersRepository repository = OrdersRepository.getInstance();
 
   @GET
   public Response getAllOrders() {
-    return Response.ok(new ArrayList<>(ORDERS)).build();
+    return Response.ok(repository.findAll()).build();
   }
 
   @POST
-  public Response createOrder(Order order) {
-    if (order == null || order.getCustomerName() == null || order.getCustomerName().isBlank()) {
+  public Response createOrder(OrderRequestDto dto) {
+    if (dto == null || dto.getCustomerName() == null || dto.getCustomerName().isBlank()) {
       return Response.status(Response.Status.BAD_REQUEST)
           .entity("{\"error\": \"Поле customerName обязательно\"}")
           .build();
     }
-    if (order.getItems() == null || order.getItems().isEmpty()) {
-      return Response.status(Response.Status.BAD_REQUEST)
-          .entity("{\"error\": \"Заказ должен содержать хотя бы одну позицию\"}")
+
+    PartsRepository partsRepository = PartsRepository.getInstance();
+    boolean partExists = partsRepository.findAll().stream()
+        .anyMatch(p -> p.getId().equals(dto.getPartId()));
+
+    if (!partExists) {
+      return Response.status(Response.Status.NOT_FOUND)
+          .entity("{\"error\": \"Запчасть с id=" + dto.getPartId() + " не найдена\"}")
           .build();
     }
 
-    long orderId = ORDER_COUNTER.getAndIncrement();
-    Map<String, Object> savedOrder = Map.of(
-        "orderId", orderId,
-        "customerName", order.getCustomerName(),
-        "customerPhone", order.getCustomerPhone() != null ? order.getCustomerPhone() : "",
-        "items", order.getItems(),
-        "status", "ПРИНЯТ"
-    );
-    ORDERS.add(savedOrder);
+    Order order = new Order();
+    order.setCustomerName(dto.getCustomerName());
+    order.setPartId(dto.getPartId());
 
-    return Response.status(Response.Status.CREATED).entity(savedOrder).build();
+    return Response.status(Response.Status.CREATED)
+        .entity(repository.save(order))
+        .build();
+  }
+
+  @DELETE
+  @Path("/{id}")
+  public Response deleteOrder(@PathParam("id") Long id) {
+    if (!repository.deleteById(id)) {
+      return Response.status(Response.Status.NOT_FOUND)
+          .entity("{\"error\": \"Заказ с id=" + id + " не найден\"}")
+          .build();
+    }
+    return Response.ok()
+        .entity("{\"message\": \"Заказ с id=" + id + " удалён\"}")
+        .build();
   }
 }
